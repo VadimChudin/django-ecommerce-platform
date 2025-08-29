@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block title %}Products - Django E-commerce{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold" style="background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                Our Products
+            </h1>
+            <p class="lead text-muted">Discover amazing products with premium quality</p>
+        </div>
+        
+        {% if products %}
+            <div class="row g-4">
+                {% for product in products %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="card h-100 product-card">
+                        {% if product.image %}
+                            <div class="card-img-wrapper">
+                                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                                <div class="card-overlay">
+                                    <div class="overlay-content">
+                                        <a href="{{ product.get_absolute_url }}" class="btn btn-light btn-sm">
+                                            <i class="fas fa-eye me-1"></i>View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="card-img-wrapper">
+                                <div class="placeholder-img">
+                                    <i class="fas fa-image fa-3x text-muted"></i>
+                                </div>
+                                <div class="card-overlay">
+                                    <div class="overlay-content">
+                                        <a href="{{ product.get_absolute_url }}" class="btn btn-light btn-sm">
+                                            <i class="fas fa-eye me-1"></i>View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="card-body d-flex flex-column">
+                            <div class="category-badge mb-2">
+                                <span class="badge" style="background: var(--secondary-gradient);">
+                                    {{ product.category.name }}
+                                </span>
+                            </div>
+                            
+                            <h5 class="card-title">{{ product.name }}</h5>
+                            <p class="card-text flex-grow-1">{{ product.description|truncatewords:15 }}</p>
+                            
+                            <div class="product-footer">
+                                <div class="price mb-3">
+                                    ${{ product.price }}
+                                </div>
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="stock-info">
+                                        {% if product.is_available %}
+                                            <i class="fas fa-check-circle text-success me-1"></i>In Stock
+                                        {% else %}
+                                            <i class="fas fa-times-circle text-danger me-1"></i>Out of Stock
+                                        {% endif %}
+                                    </span>
+                                    
+                                    <div class="btn-group">
+                                        <a href="{{ product.get_absolute_url }}" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </a>
+                                        {% if product.is_available %}
+                                            <a href="{% url 'cart:cart_add' product.id %}" class="btn btn-outline btn-sm">
+                                                <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <div class="empty-state">
+                    <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+                    <h3>No Products Available</h3>
+                    <p class="text-muted">Check back later for new products!</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .product-card {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .card-img-wrapper {
+        position: relative;
+        overflow: hidden;
+        height: 250px;
+    }
+
+            .placeholder-img {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--light-gray);
+        }
+
+    .card-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+
+    .product-card:hover .card-overlay {
+        opacity: 1;
+    }
+
+    .overlay-content {
+        text-align: center;
+    }
+
+    .category-badge {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        z-index: 2;
+    }
+
+            .product-footer {
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid var(--light-gray);
+        }
+
+    .stock-info {
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .btn-group .btn {
+        border-radius: 20px;
+        font-size: 0.8rem;
+        padding: 8px 16px;
+    }
+
+    .empty-state {
+        padding: 3rem;
+    }
+
+    .empty-state i {
+        opacity: 0.5;
+    }
+
+    /* Enhanced animations */
+    .product-card {
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .product-card:nth-child(1) { animation-delay: 0.1s; }
+    .product-card:nth-child(2) { animation-delay: 0.2s; }
+    .product-card:nth-child(3) { animation-delay: 0.3s; }
+    .product-card:nth-child(4) { animation-delay: 0.4s; }
+    .product-card:nth-child(5) { animation-delay: 0.5s; }
+    .product-card:nth-child(6) { animation-delay: 0.6s; }
+
+    /* Hover effects */
+    .product-card:hover {
+        transform: translateY(-15px) scale(1.02);
+    }
+
+    .product-card:hover .card-img-top {
+        transform: scale(1.1);
+    }
+
+            /* Price styling */
+        .price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+</style>
+{% endblock %}
